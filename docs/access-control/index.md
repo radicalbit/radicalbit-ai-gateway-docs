@@ -12,7 +12,7 @@ Access Control provides enterprise-grade authentication, role-based authorizatio
 
 The access control module is built on two independent plugins that work together:
 
-- **IDP Plugin** — integrates with an identity provider for user/group management, RBAC, and token-based authentication on API endpoints. Currently, Keycloak is the supported IDP. Additional IDP integrations can be developed on request.
+- **IDP Plugin** — integrates with an identity provider for user/group management, RBAC, and token-based authentication on API endpoints. Keycloak and Microsoft Entra ID are supported. Additional IDP integrations can be developed on request.
 - **OIDC Plugin** — OpenID Connect-based SSO for all admin and registry APIs. This plugin is standardized and works with any compatible IDP plugin.
 
 ---
@@ -61,9 +61,9 @@ The gateway validates the JWT against the configured identity provider and resol
 
 ## Prerequisites
 
-- A running identity provider instance (currently [Keycloak](https://www.keycloak.org/) 18+ is supported)
+- An identity provider: a [Keycloak](https://www.keycloak.org/) 18+ instance, or a [Microsoft Entra ID](https://learn.microsoft.com/entra/identity/) tenant
 - An Enterprise license for the Radicalbit AI Gateway
-- IDP realms and clients configured for the gateway
+- The identity provider configured for the gateway: a Keycloak realm and clients, or an Entra ID app registration
 
 ---
 
@@ -71,17 +71,21 @@ The gateway validates the JWT against the configured identity provider and resol
 
 | Plugin | Name | Purpose |
 |--------|------|---------|
-| [Keycloak IDP](./keycloak-idp.md) | `keycloak_idp` | User/group sync, RBAC, ACL enforcement, JWT token authentication |
+| [Keycloak IDP](./keycloak-idp.md) | `keycloak_idp` | User/group sync, RBAC, ACL enforcement, JWT token authentication, with Keycloak |
+| [Microsoft Entra ID IDP](./entra-idp.md) | `entra_idp` | The same, with Microsoft Entra ID |
 | [OIDC SSO](./oidc.md) | `registry_oidc_auth` | SSO login for admin and registry APIs |
 
-Enable both plugins together for full access control:
+Enable one IDP plugin together with the OIDC plugin for full access control:
 
 ```bash
-export ENABLED_PLUGINS="keycloak_idp,registry_oidc_auth"
+export ENABLED_PLUGINS="keycloak_idp,registry_oidc_auth"   # Keycloak
+export ENABLED_PLUGINS="entra_idp,registry_oidc_auth"      # Microsoft Entra ID
 ```
 
+The IDP plugins share the gateway's user tables: enable only one of them.
+
 :::tip
-The OIDC plugin is designed to work with any IDP plugin. If you need integration with an identity provider other than Keycloak, [contact sales](mailto:sales@radicalbit.ai) to discuss a custom IDP plugin.
+The OIDC plugin is designed to work with any IDP plugin. If you need integration with an identity provider other than Keycloak or Microsoft Entra ID, [contact sales](mailto:sales@radicalbit.ai) to discuss a custom IDP plugin.
 :::
 
 ---
@@ -89,4 +93,5 @@ The OIDC plugin is designed to work with any IDP plugin. If you need integration
 ## Next Steps
 
 - **[Keycloak IDP Plugin](./keycloak-idp.md)** — Configure Keycloak integration, roles, and sync
+- **[Microsoft Entra ID IDP Plugin](./entra-idp.md)** — Configure Entra ID integration and the Azure app registration
 - **[OIDC Plugin](./oidc.md)** — Set up SSO authentication for the admin interface

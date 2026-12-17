@@ -12,7 +12,7 @@ Enterprise deployments can integrate the gateway with an existing **Identity Pro
 
 Key capabilities:
 
-- **IDP Integration** — currently supports Keycloak, with additional providers available on request. Users and groups are automatically synchronized from the IDP into the gateway on a configurable schedule.
+- **IDP Integration** — supports Keycloak and Microsoft Entra ID, with additional providers available on request. Users and groups are automatically synchronized from the IDP into the gateway on a configurable schedule.
 - **Role-Based Access Control** — three built-in roles with granular permissions:
   - **ADMIN** — full access: manage users, groups, API keys, projects, and serve configurations
   - **BUILDER** — configure projects and mark configurations as ready to serve

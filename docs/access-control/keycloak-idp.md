@@ -18,7 +18,11 @@ When enabled, the plugin:
 
 - Registers middleware that validates JWT tokens from Keycloak and enforces ACL rules
 - Replaces the default API key validator with a Keycloak-aware validator that accepts both gateway API keys and Keycloak JWT tokens
-- Starts background sync jobs for users, groups, and keys
+- Starts background sync jobs for users, groups, and keys, and runs both once when the gateway starts
+
+:::warning
+`keycloak_idp` and [`entra_idp`](./entra-idp.md) share the gateway's user tables: enable only one of them.
+:::
 
 ---
 
@@ -98,7 +102,7 @@ The gateway validates the JWT against Keycloak and resolves the user's associate
 
 ## Sync Operations
 
-The plugin runs two background sync jobs on configurable cron schedules.
+The plugin runs two background sync jobs on configurable cron schedules. Both also run once when the gateway starts, in the background, so users can sign in without waiting for the first scheduled run.
 
 ### Group and Key Sync
 
@@ -141,4 +145,5 @@ Service accounts are listed apart from people, in the **Service accounts** tab o
 ## Next Steps
 
 - **[OIDC Plugin](./oidc.md)** — Configure SSO authentication for the admin interface
+- **[Microsoft Entra ID IDP Plugin](./entra-idp.md)** — The Entra ID alternative
 - **[Access Control Overview](./index.md)** — Review the roles and architecture

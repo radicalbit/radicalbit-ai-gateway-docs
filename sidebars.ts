@@ -109,6 +109,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'access-control/index',
         'access-control/keycloak-idp',
+        'access-control/entra-idp',
         'access-control/oidc',
       ],
     },
