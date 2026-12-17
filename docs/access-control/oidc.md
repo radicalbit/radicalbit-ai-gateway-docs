@@ -4,7 +4,7 @@
 This feature is available exclusively in the **Enterprise edition** of the Radicalbit AI Gateway. [Contact sales](mailto:sales@radicalbit.ai) for licensing information.
 :::
 
-The OIDC plugin provides OpenID Connect-based Single Sign-On for all admin and registry APIs in the gateway. It is a standardized plugin that works with any compatible IDP plugin — currently the [Keycloak IDP Plugin](./keycloak-idp.md) is the supported implementation.
+The OIDC plugin provides OpenID Connect-based Single Sign-On for all admin and registry APIs in the gateway. It is a standardized plugin that works with any compatible IDP plugin: the [Keycloak IDP Plugin](./keycloak-idp.md) or the [Microsoft Entra ID IDP Plugin](./entra-idp.md).
 
 ---
 
@@ -12,7 +12,7 @@ The OIDC plugin provides OpenID Connect-based Single Sign-On for all admin and r
 
 The access control system is composed of two independent plugins:
 
-- **IDP Plugin** (e.g. Keycloak) — handles user/group sync, RBAC, and token validation. This is the pluggable part: different identity providers can be supported.
+- **IDP Plugin** (Keycloak or Microsoft Entra ID) — handles user/group sync, RBAC, and token validation. This is the pluggable part: different identity providers can be supported.
 - **OIDC Plugin** — handles SSO session management for the admin interface via the standard OpenID Connect protocol. This stays the same regardless of which IDP plugin is used.
 
 ```mermaid
@@ -25,14 +25,14 @@ graph LR
 ```
 
 :::tip
-If you need integration with an identity provider other than Keycloak, [contact sales](mailto:sales@radicalbit.ai) to discuss a custom IDP plugin. The OIDC plugin will work with any IDP plugin out of the box.
+If you need integration with an identity provider other than Keycloak or Microsoft Entra ID, [contact sales](mailto:sales@radicalbit.ai) to discuss a custom IDP plugin. The OIDC plugin will work with any IDP plugin out of the box.
 :::
 
 ---
 
 ## Prerequisites
 
-- A compatible **IDP plugin** must be enabled and configured first (currently `keycloak_idp`)
+- A compatible **IDP plugin** must be enabled and configured first (`keycloak_idp` or `entra_idp`)
 - An OIDC client configured in your identity provider
 
 ---
@@ -46,7 +46,8 @@ export ENABLED_PLUGINS="registry_oidc_auth"
 The plugin is typically enabled alongside an IDP plugin:
 
 ```bash
-export ENABLED_PLUGINS="keycloak_idp,registry_oidc_auth"
+export ENABLED_PLUGINS="keycloak_idp,registry_oidc_auth"   # Keycloak
+export ENABLED_PLUGINS="entra_idp,registry_oidc_auth"      # Microsoft Entra ID
 ```
 
 ---
@@ -58,6 +59,7 @@ export ENABLED_PLUGINS="keycloak_idp,registry_oidc_auth"
 | `OIDC_CLIENT_ID` | Yes | — | Client ID of the OIDC client configured in your identity provider |
 | `OIDC_SECRET_KEY` | Yes | — | Client secret from your identity provider |
 | `OIDC_SERVER_METADATA_URL` | Yes | — | OIDC discovery metadata URL (e.g. `http://keycloak:8080/realms/gateway/.well-known/openid-configuration`) |
+| `OIDC_SCOPE` | No | `openid profile email` | Scopes requested at login; when set, also sent on token refresh. For Microsoft Entra ID, see [OIDC Plugin Settings](./entra-idp.md#oidc-plugin-settings) |
 | `SESSION_SECRET_KEY` | No | `session-secret-key` | Key used to encrypt session cookies |
 
 ---
@@ -101,7 +103,7 @@ Users are redirected to the identity provider's login page. After successful aut
 For every request to admin endpoints, the middleware:
 
 1. Extracts the `access_token` cookie
-2. Calls the OIDC userinfo endpoint to validate the token
+2. Validates the token: with the IDP plugin's own check when it has one (the Entra ID plugin checks the token against the tenant's keys, since Entra ID's userinfo endpoint accepts only tokens for Microsoft Graph), otherwise with the OIDC userinfo endpoint
 3. Verifies the user exists in the local user table with a role
 4. If the access token is expired, attempts to refresh it using the `refresh_token`
 5. If refresh fails, clears cookies and returns `401 Unauthorized`
@@ -128,4 +130,5 @@ Users can initiate logout via `/auth/logout`. The gateway:
 ## Next Steps
 
 - **[Keycloak IDP Plugin](./keycloak-idp.md)** — Configure Keycloak integration and user sync
+- **[Microsoft Entra ID IDP Plugin](./entra-idp.md)** — Configure Entra ID integration and user sync
 - **[Access Control Overview](./index.md)** — Review the roles and architecture
