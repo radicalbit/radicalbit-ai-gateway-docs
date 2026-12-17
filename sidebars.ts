@@ -56,6 +56,7 @@ const sidebars: SidebarsConfig = {
         'features/fallback',
         'features/advanced-routing',
         'features/mcp',
+        'features/a2a',
         'features/decision-models',
         'features/alerts',
       ],
